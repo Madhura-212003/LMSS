@@ -41,3 +41,7 @@ Media API tests use temporary isolated fixtures; they do not certify codec playb
 ## Player navigation correction â€” 25 November 2026
 
 Opening Learner Lecture Player without a lecture now shows a dedicated player entry screen linking to Lecture Library / Search. It no longer repeats the library grid. Choosing a saved lecture still opens its existing player, progress and notes workflow.
+
+## YouTube recordings — 26 November 2026
+
+Staff can paste an HTTPS YouTube watch, share, Shorts, live or embed link instead of uploading a video. Save a draft and publish it as usual. Links are validated and normalized; existing course access applies. The embedded player uses YouTube controls and captions. Notes and manual completion are supported; automatic resume-position tracking applies only to uploaded recordings. Replacing either video source after learner progress exists requires a new lecture. Migration 0015 preserves existing uploads. Videos must permit embedding; Watch on YouTube provides a fallback.

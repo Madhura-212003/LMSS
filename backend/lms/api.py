@@ -514,7 +514,8 @@ def validate_attachments(user,course_id,ids,own=False):
 def quizzes(request):
     qs=Quiz.objects.filter(course__in=courses(request.user))
     if request.user.profile.role=='Learner':qs=qs.filter(status='Published')
-    return list(qs.values('id','course_id','status','updated_at','title','time_limit_min','max_attempts','exam_type','correct_marks','wrong_marks'))
+    from .services import quiz_availability
+    return [{**{key:getattr(q,key) for key in ('id','course_id','status','updated_at','title','time_limit_min','max_attempts','exam_type','correct_marks','wrong_marks')},**quiz_availability(request.user,q)} for q in qs]
 
 
 class QuestionIn(Schema):

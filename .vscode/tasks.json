@@ -7,6 +7,8 @@
       "POSTGRES_DB": "",
       "INSTITUTION_ID": "demo",
       "DEFAULT_CAMPUS": "main",
+      "PUBLIC_APP_URL": "http://127.0.0.1:3100",
+      "BACKEND_INTERNAL_URL": "http://127.0.0.1:8017",
       "PYTHONUNBUFFERED": "1"
     }
   },
@@ -34,7 +36,7 @@
       "label": "Admiezo: Frontend",
       "type": "shell",
       "command": "npm.cmd",
-      "args": ["run", "dev"],
+      "args": ["run", "dev", "--", "--port", "3100"],
       "options": {"cwd": "${workspaceFolder}/frontend"},
       "isBackground": true,
       "problemMatcher": [],

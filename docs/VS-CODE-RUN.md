@@ -10,13 +10,13 @@ The Python environment, installed packages, frontend dependencies and local data
 2. Choose **Tasks: Run Task**.
 3. Select **Admiezo: Run all**.
 4. Wait for the backend and Next.js ready messages in the split terminals.
-5. Open **http://127.0.0.1:3000/lms/home** in your browser.
+5. Open **http://127.0.0.1:3100/lms/home** in your browser.
 
-The task applies pending local migrations, then starts Django on 8017, the frontend on 3000, and the quiz-expiry worker. It explicitly uses development mode and the local SQLite database. It does not seed/reset data or start a cloud deployment. No VS Code extension is needed to run these tasks.
+The task applies pending local migrations, then starts Django on 8017, the frontend on 3100, and the quiz-expiry worker. It explicitly uses development mode and the local SQLite database. It does not seed/reset data or start a cloud deployment. No VS Code extension is needed to run these tasks.
 
-Use your existing local login, for example student@admiezo.demo, teacher@admiezo.demo or admin@admiezo.demo, with its existing password. Passwords are not stored in this file. If you freshly extract the release, initialize the development samples as described below.
+Use the local account issued by your operator. The sign-in fields are blank by default. Fresh installations create no predefined accounts; create an account using your own details as shown below.
 
-To stop everything, use **Ctrl+Shift+P > Tasks: Terminate Task**, and terminate the three Admiezo service tasks. Do this before running another copy; ports 3000 and 8017 must be free. Do not stop unrelated processes just because they use a matching port.
+To stop everything, use **Ctrl+Shift+P > Tasks: Terminate Task**, and terminate the three Admiezo service tasks. Do this before running another copy; ports 3100 and 8017 must be free. Do not stop unrelated processes just because they use a matching port.
 
 ## First setup on a new Windows computer
 
@@ -31,12 +31,11 @@ Push-Location frontend
 npm.cmd ci
 Pop-Location
 & ./backend/.venv/Scripts/python.exe backend/manage.py migrate
-# Only for a new disposable development database:
-& ./backend/.venv/Scripts/python.exe backend/manage.py seed_demo
-& ./backend/.venv/Scripts/python.exe backend/manage.py seed_features
+# Explicit local account creation; enter your own details:
+& ./backend/.venv/Scripts/python.exe backend/manage.py create_local_account
 ```
 
-The seed command prints generated passwords for newly created accounts; existing accounts/passwords are retained. Keep that terminal output private. Then run **Admiezo: Run all**.
+The command asks for email, name, role, institution and campus. Enter a password securely or let it generate one. Existing accounts are never overwritten. Then run **Admiezo: Run all**. Development uses a configured secret or generates a private backend/.local-secret-key; do not share this file. Production requires institution SSO and a configured secret.
 
 ## Optional real providers
 
@@ -53,3 +52,5 @@ For real AI generation, copy backend/.env.example to backend/.env and supply an 
 - **Blank frontend after switching between dev/build:** stop the frontend first, then restart the intended task. Do not run a production build while Next.js dev is using the same .next directory.
 
 Task configuration follows the official [VS Code tasks documentation](https://code.visualstudio.com/docs/debugtest/tasks).
+
+The VS Code frontend uses port 3100 because another project on this computer occupies port 3000. BACKEND_INTERNAL_URL is explicitly set to the Admiezo API on 8017; PUBLIC_APP_URL matches 3100 for authentication and CSRF. Use the 3100 link for this project.

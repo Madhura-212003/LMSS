@@ -21,12 +21,13 @@ cd backend
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.lock
 .venv\Scripts\python manage.py migrate
-.venv\Scripts\python manage.py seed_demo
-.venv\Scripts\python manage.py seed_features
+.venv\Scripts\python manage.py create_local_account
 .venv\Scripts\python manage.py runserver 127.0.0.1:8017
 ```
 
-The seed command prints generated passwords for newly created local accounts. Existing users/passwords are preserved. Accounts include student@admiezo.demo, teacher@admiezo.demo, admin@admiezo.demo, librarian@admiezo.demo, coordinator@admiezo.demo, translator@admiezo.demo and seller@admiezo.demo. Set LMS_DEMO_PASSWORD in the terminal before seeding to choose an initial password. No fixed account password is committed.
+The local account command asks for your own email, name, role, institution and campus. Enter a password securely or generate one. It refuses to replace an existing account and is disabled in production, which uses institution SSO. Standard setup does not seed any predefined accounts or learning content. `seed_demo` and `seed_features` remain explicit opt-in developer fixtures.
+
+Development uses `DJANGO_SECRET_KEY` when supplied; otherwise it generates a per-installation private `backend/.local-secret-key`. Keep that file private and outside the release ZIP. Production requires a configured secret. Replacing the local key invalidates existing development browser sessions.
 
 Frontend terminal:
 

@@ -120,6 +120,20 @@ class WorkflowTests(TestCase):
         r=client.post('/api/lms/courses',data={'title':'Bad'},content_type='application/json')
         self.assertEqual(r.status_code,403)
 
+    def test_configured_frontend_origin_accepts_valid_csrf_and_rejects_foreign_origin(self):
+        from django.conf import settings
+        self.assertIn(settings.PUBLIC_APP_URL,settings.CSRF_TRUSTED_ORIGINS)
+        client=Client(enforce_csrf_checks=True)
+        client.force_login(self.learner)
+        token=client.get('/api/lms/auth/csrf',HTTP_HOST='127.0.0.1:8017').json()['csrfToken']
+        body={'goals':'Origin test','pace':'Gentle','language':'English','notifications':True}
+        response=client.post('/api/lms/features/preferences',body,content_type='application/json',HTTP_HOST='127.0.0.1:8017',HTTP_ORIGIN=settings.PUBLIC_APP_URL,HTTP_X_CSRFTOKEN=token)
+        self.assertEqual(response.status_code,200,response.content)
+        denied=client.post('/api/lms/features/preferences',body,content_type='application/json',HTTP_HOST='127.0.0.1:8017',HTTP_ORIGIN='http://untrusted.invalid',HTTP_X_CSRFTOKEN=token)
+        self.assertEqual(denied.status_code,403)
+        missing=client.post('/api/lms/features/preferences',body,content_type='application/json',HTTP_HOST='127.0.0.1:8017',HTTP_ORIGIN=settings.PUBLIC_APP_URL)
+        self.assertEqual(missing.status_code,403)
+
     def test_content_catalogue_lists_accessible_lessons_not_courses(self):
         enrol(self.learner, self.cohort.id)
         draft = Lesson.objects.create(course=self.course, title='Hidden draft', body='Not published', author=self.teacher)

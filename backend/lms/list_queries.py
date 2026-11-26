@@ -110,7 +110,8 @@ def query_for(name,request,args=None):
     if name=='quizzes':
         qs=Quiz.objects.filter(course__in=allowed)
         if role=='Learner':qs=qs.filter(status='Published')
-        return plan(qs,lambda x:{**serial(x),'course_id':x.course_id},('title','course__title'),common,'title','status')
+        from .services import quiz_availability
+        return plan(qs,lambda x:{**serial(x),'course_id':x.course_id,**quiz_availability(u,x)},('title','course__title'),common,'title','status')
     if name=='results':
         from .assessment import correct
         qs=own(Attempt.objects.filter(quiz__course__in=allowed,submitted_at__isnull=False)).select_related('user','quiz')

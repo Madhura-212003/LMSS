@@ -3,10 +3,13 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PRODUCTION = os.environ.get('LMS_ENV','development') == 'production'
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'local-development-only-change-before-deployment')
 DEBUG = os.environ.get('DJANGO_DEBUG', '0' if PRODUCTION else '1') == '1'
-if not DEBUG and SECRET_KEY.startswith('local-'):
-    raise RuntimeError('Set DJANGO_SECRET_KEY before disabling development mode')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if PRODUCTION or not DEBUG:
+        raise RuntimeError('Set DJANGO_SECRET_KEY before disabling development mode')
+    from .development_secret import get_development_secret
+    SECRET_KEY = get_development_secret(BASE_DIR / '.local-secret-key')
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver').split(',') if h.strip()]
 INSTALLED_APPS = ['django.contrib.auth', 'django.contrib.contenttypes', 'django.contrib.sessions', 'lms']
 MIDDLEWARE = ['lms.middleware.LmsPrivateResponses','django.middleware.security.SecurityMiddleware', 'django.contrib.sessions.middleware.SessionMiddleware', 'django.middleware.common.CommonMiddleware', 'django.middleware.csrf.CsrfViewMiddleware', 'django.contrib.auth.middleware.AuthenticationMiddleware']
@@ -32,6 +35,7 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 30 * 1024 * 1024
 MAX_UPLOAD_BYTES = int(os.environ.get('MAX_UPLOAD_BYTES',str(512*1024*1024 if PRODUCTION else 25*1024*1024)))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2*1024*1024
 PUBLIC_APP_URL = os.environ.get('PUBLIC_APP_URL','http://127.0.0.1:3000').rstrip('/')
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys([*CSRF_TRUSTED_ORIGINS, PUBLIC_APP_URL]))
 ENTRA_TENANT_ID = os.environ.get('ENTRA_TENANT_ID','')
 ENTRA_CLIENT_ID = os.environ.get('ENTRA_CLIENT_ID','')
 ENTRA_CLIENT_SECRET = os.environ.get('ENTRA_CLIENT_SECRET','')

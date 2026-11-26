@@ -1,6 +1,13 @@
 export type Actor={role:string;roles?:string[];permissions?:string[]};
 export function has(user:Actor|null|undefined,cap:string){return !!user?.permissions?.includes(cap);}
-export function defaultTab(user:Actor|null,id:number,tabs:string[],requested?:string){return requested??(user?tabsFor(user,id,tabs)[0]:tabs[0])??'';}
+export function defaultTab(user:Actor|null,id:number,tabs:string[],requested?:string){
+ if(requested!==undefined)return requested;
+ const allowed=user?tabsFor(user,id,tabs):tabs;
+ // Start learner journeys at the list where they can choose a record, not an empty player/room.
+ const learner=user&&(user.roles||[user.role]).includes('Learner');
+ const entry:Record<number,string>={159:'Learner class schedule',160:'Lecture library / Search',161:'Path catalogue / Search'};
+ return (learner&&allowed.includes(entry[id])?entry[id]:allowed[0])||'';
+}
 export function tabsFor(user:Actor,id:number,tabs:string[]){
  const r=new Set(user.roles||[user.role]);
  if(id===162)return tabs.filter(t=>['Learner what next','What next'].includes(t)?r.has('Learner'):['Teacher class insights','Class insights'].includes(t)?has(user,'teaching_read')&&['Admin','Teacher','Coordinator'].some(role=>r.has(role)):['Personalisation settings','Preferences'].includes(t)?r.has('Learner')||r.has('Admin'):false);

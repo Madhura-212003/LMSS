@@ -103,6 +103,7 @@ class ItemIn(Schema):
     body: str = Field(default='',max_length=60000)
     attachment_id: int | None = None
     captions_id: int | None = None
+    youtube_url: str = Field(default="",max_length=500)
     topic: str = Field(default='General',max_length=100)
     difficulty: str = Field(default='Beginner',max_length=30)
     starter: str = Field(default='',max_length=12000)
@@ -146,10 +147,13 @@ def item_fields(user,kind,data):
         base.update(cohort=co,teacher=co.teacher,start_at=start,end_at=end,meeting_url=url,status='Scheduled')
     elif kind=='lectures':
         a=attachment(user,data.attachment_id,data.course_id)
-        if not a or a.mime not in ('video/mp4','video/webm'):raise HttpError(400,'Upload a video file for this lecture')
+        from .youtube import normalize_youtube_url
+        youtube_url=normalize_youtube_url(data.youtube_url)
+        if bool(a)==bool(youtube_url):raise HttpError(400,'Choose either an uploaded video or a YouTube link')
+        if a and a.mime not in ('video/mp4','video/webm'):raise HttpError(400,'Upload an MP4 or WebM video')
         cap=attachment(user,data.captions_id,data.course_id)
         if cap and not cap.name.lower().endswith('.vtt'):raise HttpError(400,'Captions must be a WebVTT file')
-        base.update(attachment=a,captions=cap,topic=data.topic)
+        base.update(attachment=a,captions=cap,topic=data.topic,youtube_url=youtube_url)
     elif kind=='activities':
         if not data.description.strip():raise HttpError(400,'Activity prompt is required')
         base.update(due_at=datetime_field(data.due_at,'Due date'),groups=data.groups)
@@ -283,7 +287,7 @@ def edit_item(request,kind:str,item_id:int,data:ItemIn):
     if kind=='live' and obj.status in ('Cancelled','Ended'):raise HttpError(400,'This class is closed; schedule a new class instead')
     if kind=='live' and obj.end_at<=timezone.now():raise HttpError(400,'This class has ended; schedule a new class instead')
     if kind=='live' and obj.cohort_id!=fields['cohort'].id and obj.attendance_set.exists():raise HttpError(400,'A class with attendance cannot move to another cohort')
-    if kind=='lectures' and obj.attachment_id!=fields['attachment'].id and obj.lectureprogress_set.exists():raise HttpError(400,'Learners have started this recording; create a new lecture to replace its video')
+    if kind=='lectures' and (obj.attachment_id!=getattr(fields['attachment'],'id',None) or obj.youtube_url!=fields['youtube_url']) and obj.lectureprogress_set.exists():raise HttpError(400,'Learners have started this recording; create a new lecture to replace its video')
     if kind=='skills' and obj.steps!=data.steps and obj.digitalskillprogress_set.exists():raise HttpError(400,'Learners have started this track; create a new version before changing its steps')
     if kind=='labs' and obj.steps!=data.steps and obj.labsession_set.exists():raise HttpError(400,'Learners have started this lab; create a new version before changing its steps')
     for k,v in fields.items():setattr(obj,k,v)

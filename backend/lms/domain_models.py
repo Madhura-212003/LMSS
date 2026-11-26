@@ -65,7 +65,8 @@ class RoomMessage(models.Model):
 
 
 class Lecture(CourseScoped):
-    attachment = models.ForeignKey(Attachment, on_delete=models.PROTECT)
+    youtube_url = models.URLField(max_length=500, blank=True)
+    attachment = models.ForeignKey(Attachment, null=True, blank=True, on_delete=models.PROTECT)
     captions = models.ForeignKey(Attachment, null=True, blank=True, on_delete=models.PROTECT, related_name='caption_lectures')
     topic = models.CharField(max_length=100, blank=True)
 

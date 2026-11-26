@@ -100,3 +100,18 @@ class LectureWorkflowTests(TestCase):
         self.assertEqual(workflow['progress_save_seconds'],9);self.assertTrue(workflow['can_track_progress'])
         self.client.force_login(self.ta);workflow=self.get('/lecture-workflow')
         self.assertTrue(workflow['can_manage']);self.assertFalse(workflow['can_track_progress'])
+
+    def test_youtube_lecture_validation_visibility_and_replacement(self):
+        item,payload=self.create(attachment_id=None,captions_id=None,youtube_url='https://youtu.be/abcdefghijk',status='Published')
+        self.assertEqual(item['youtube_url'],'https://www.youtube.com/watch?v=abcdefghijk')
+        self.assertIsNone(item['attachment'])
+        self.client.force_login(self.student)
+        self.assertEqual(self.get(f"/features/lectures/resources/{item['id']}")['youtube_url'],item['youtube_url'])
+        self.post(f"/features/lectures/{item['id']}/progress",{'completed':True,'notes':'Video notes'})
+        self.client.force_login(self.teacher)
+        self.assertEqual(self.post(f"/features/catalogue/lectures/{item['id']}/edit",{**payload,'youtube_url':'https://youtu.be/12345678901'}).status_code,400)
+        self.assertEqual(self.post(f"/features/catalogue/lectures/{item['id']}/edit",{**payload,'topic':'Updated'}).status_code,200)
+        for url in ('https://evil.example/watch?v=abcdefghijk','javascript:alert(1)','https://youtube.com:invalid/watch?v=abcdefghijk','https://youtube.com/watch?v=bad'):
+            self.assertEqual(self.post('/features/catalogue/lectures',{**payload,'youtube_url':url}).status_code,400)
+        self.assertEqual(self.post('/features/catalogue/lectures',{**payload,'attachment_id':self.video}).status_code,400)
+        self.assertEqual(self.post('/features/catalogue/lectures',{**payload,'youtube_url':''}).status_code,400)

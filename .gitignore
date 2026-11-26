@@ -19,3 +19,7 @@ release-manifest.json
 *.sqlite3-journal
 *.sqlite3-wal
 *.sqlite3-shm
+
+.next-dev/
+
+.local-secret-key

@@ -48,3 +48,11 @@
 
 .course-flow-navigation.workflow-steps-5{grid-template-columns:repeat(5,minmax(0,1fr))}.library-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.library-metrics strong{font-size:28px;color:#126554}.library-metrics p{font-size:12px;color:#52665a}.library-metrics .panel{padding:20px}
 @media(max-width:1250px){.course-flow-navigation.workflow-steps-5,.library-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:800px){.course-flow-navigation.workflow-steps-5,.library-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.course-flow-navigation.workflow-steps-5{grid-template-columns:1fr}}
+
+.workflow-guide{background:#eef7f3;border:1px solid #bfd9cc;border-left:4px solid #126554;border-radius:10px;padding:18px 22px;margin:0 0 24px;color:#163c32}
+.workflow-guide h2{font-size:18px;margin:5px 0 8px}.workflow-guide p{margin:6px 0;line-height:1.55}.workflow-guide ol{margin:12px 0;padding-left:24px}.workflow-guide li{padding:4px 0 4px 3px;line-height:1.55}.workflow-guide .guide-note{font-size:12px;color:#49665c}.workflow-guide .actions{margin-top:12px;flex-wrap:wrap}.form-guide{background:#eef7f3;border-radius:8px;padding:12px;font-size:14px;line-height:1.6}
+@media(max-width:800px){.workflow-guide{padding:14px 16px}.workflow-guide h2{font-size:17px}.workflow-guide li{font-size:14px}}
+
+.youtube-resources{margin:18px 0;padding:16px;border:1px solid #d4e4dc;border-radius:8px;background:#f5faf7}.youtube-resources h3{margin:0 0 8px}.youtube-resources p{font-size:13px;line-height:1.6}.youtube-links{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.youtube-links a{color:#126554;text-decoration:underline;line-height:1.5;overflow-wrap:anywhere}.youtube-resources.compact{padding:10px 12px;margin:12px 0;font-size:12px}.youtube-resources.compact strong{display:block;margin-bottom:8px}
+
+.lesson-video{margin:18px 0;padding:12px;border:1px solid #d4e4dc;border-radius:10px;white-space:normal;background:#f5faf7}.lesson-video figcaption{font-weight:600;margin-bottom:10px}.lesson-video iframe{display:block;width:100%;min-height:220px;aspect-ratio:16/9;border:0;border-radius:6px;background:#10251e}.lesson-video small{display:block;margin-top:10px;line-height:1.5;color:#49665c}

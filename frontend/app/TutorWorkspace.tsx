@@ -9,17 +9,27 @@ export default function TutorWorkspace(p:FeatureProps){
  const allowed=chat?policy.data?.can_chat:review?policy.data?.can_review:policy.data?.can_manage_policy;
  const courses=useList(!review&&allowed?'/courses':'',p.api);
  const [course,setCourse]=useState<Row|null>(null),[version,setVersion]=useState(0);
+ const [mode,setMode]=useState<'general'|'course'>('general');
  const refresh=()=>{courses.reload();setVersion(v=>v+1);};
  useEffect(()=>{const focus=()=>{courses.reload();setVersion(v=>v+1);};window.addEventListener('focus',focus);return()=>window.removeEventListener('focus',focus);},[courses.reload]);
- return <><Header module={163} title={policy.data?.screens?.find((s:Row)=>s.tab===p.tab)?.label||p.tab} description={chat?'Ask about published course lessons and flag an answer for staff guidance.':review?'Review learner-submitted answer excerpts from courses you can access.':'Manage course topic phrases, response tone and escalation guidance.'}><Button onClick={refresh}>Refresh tutor</Button></Header>
+ return <><Header module={163} title={policy.data?.screens?.find((s:Row)=>s.tab===p.tab)?.label||p.tab} description={chat?'Ask general questions or get help grounded in your published course lessons.':review?'Review learner-submitted answer excerpts from courses you can access.':'Manage course topic phrases, response tone and escalation guidance.'}><Button onClick={refresh}>Refresh tutor</Button></Header>
   <Feedback error={policy.error||courses.error} loading={policy.loading||(!review&&courses.loading)}/>
   {policy.data&&!allowed&&<Alert severity="info">This destination requires the role shown in the workflow navigation.</Alert>}
   {allowed&&review&&<TutorFlags api={p.api} version={version} review/>}
-  {allowed&&!review&&<><section className="panel"><h2>Course scope</h2>{courses.controls}<label className="field-label" htmlFor="tutor-course">Course</label><select id="tutor-course" className="full-select" value={course?.id||''} onChange={e=>setCourse(courses.data?.find(c=>String(c.id)===e.target.value)||null)}><option value="">Choose a course</option>{course&&!courses.data?.some(c=>c.id===course.id)&&<option value={course.id}>{course.title}</option>}{courses.data?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></section>
+  {allowed&&chat&&<section className="panel"><h2>Choose your assistant</h2><div className="actions"><Button variant={mode==='general'?'contained':'outlined'} aria-pressed={mode==='general'} onClick={()=>setMode('general')}>General questions</Button><Button variant={mode==='course'?'contained':'outlined'} aria-pressed={mode==='course'} onClick={()=>setMode('course')}>Course lesson tutor</Button></div></section>}
+  {allowed&&chat&&mode==='general'&&<GeneralAssistant api={p.api}/>}
+  {allowed&&!review&&(!chat||mode==='course')&&<><section className="panel"><h2>Course scope</h2>{courses.controls}<label className="field-label" htmlFor="tutor-course">Course</label><select id="tutor-course" className="full-select" value={course?.id||''} onChange={e=>setCourse(courses.data?.find(c=>String(c.id)===e.target.value)||null)}><option value="">Choose a course</option>{course&&!courses.data?.some(c=>c.id===course.id)&&<option value={course.id}>{course.title}</option>}{courses.data?.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></section>
    {course?(chat?<TutorChat key={course.id} course={course} api={p.api} onFlag={()=>setVersion(v=>v+1)}/>:<TutorPolicy key={course.id} course={course} api={p.api} version={version}/>):<Empty>Choose an accessible course to continue.</Empty>}
    {chat&&<><h2>My flagged answers and staff guidance</h2><TutorFlags api={p.api} version={version}/></>}
   </>}
  </>;
+}
+
+
+function GeneralAssistant({api}:{api:Api}){
+ const [question,setQuestion]=useState(''),[answer,setAnswer]=useState<Row|null>(null);
+ const action=useAction(()=>{});
+ return <section className="panel settings-panel"><h2>General AI assistant</h2><p>Ask about science, technology, writing, careers, everyday topics or how learning works. You do not need to choose a course.</p><p className="muted">Each question is independent. This mode does not read your private course records or search the web. For answers based on your lessons, choose Course lesson tutor.</p><form onSubmit={e=>{e.preventDefault();void action.act(async()=>{setAnswer(null);const response=await api<Row>('/ai/chat',{question:question.trim()});setAnswer({...response,question:question.trim()});},'Answer received.');}}><TextField required fullWidth multiline minRows={4} label="Ask a general question" value={question} disabled={action.busy} onChange={e=>setQuestion(e.target.value)} slotProps={{htmlInput:{maxLength:2000}}}/><div className="actions"><Button type="submit" variant="contained" disabled={action.busy||!question.trim()}>{action.busy?'Thinking…':'Ask general assistant'}</Button><Button disabled={action.busy} onClick={()=>{setQuestion('');setAnswer(null);}}>Clear question and answer</Button></div></form><Feedback error={action.error} loading={action.busy}/>{answer&&<div className="ai-result" role="status"><Chip label={answer.disclosure} size="small"/><h3 data-no-translate>{answer.question}</h3><p className="reader-body" data-no-translate>{answer.text}</p></div>}<p className="small-note">AI may make mistakes. The provider key stays on the server. Questions and answers are not saved as chat history.</p></section>;
 }
 
 function TutorChat({course,api,onFlag}:{course:Row;api:Api;onFlag:()=>void}){

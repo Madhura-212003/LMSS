@@ -161,3 +161,14 @@ def validate_answers(quiz, answers):
         if key not in questions:
             raise HttpError(400, 'Invalid question or answer option')
         validate_answer(questions[key],value)
+
+
+def quiz_availability(user, quiz):
+    """Expose only the current learner's attempt capacity, never another learner's answers."""
+    if user.profile.role != 'Learner':
+        return {}
+    attempts = Attempt.objects.filter(quiz=quiz, user=user)
+    used = attempts.count()
+    active = attempts.filter(submitted_at__isnull=True).exists()
+    return {'attempts_used': used, 'has_active_attempt': active,
+            'can_open_attempt': active or used < quiz.max_attempts}

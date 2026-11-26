@@ -12,10 +12,11 @@ for(const role of ['Admin','Coordinator','Teacher','TA'])caps[role].push('lectur
 for(const role of ['Admin','Coordinator','Teacher'])caps[role].push('path_manage','tutor_review');
 for(const role of ['Admin','Coordinator'])caps[role].push('tutor_policy','glossary_manage');
 caps.Coordinator.push('translate','translation_review');
-test('bare module routes select the first allowed tab for every role',()=>{
+test('bare module routes select an authorized entry point for every role',()=>{
  for(const [role,permissions] of Object.entries(caps))for(const m of moduleExports.modules){
   const user={role,roles:[role],permissions},allowed=tabsFor(user,m.id,m.tabs);
-  assert.equal(exportsObject.defaultTab(user,m.id,m.tabs),allowed[0]||'',`${role}: F${m.id}`);
+  const entry=exportsObject.defaultTab(user,m.id,m.tabs);
+  assert.ok(allowed.length?allowed.includes(entry):entry==='',`${role}: F${m.id}`);
  }
  const assistant={role:'TA',permissions:caps.TA};
  assert.equal(exportsObject.defaultTab(assistant,170,['Lab catalogue','Lab results']),'Lab results');
@@ -144,4 +145,16 @@ test('multilingual workflow separates learner reading, translation review and gl
  assert.deepEqual(tabsFor({role:'Reviewer',permissions:caps.Reviewer},164,tabs),tabs.slice(2,3));
  assert.deepEqual(tabsFor({role:'Coordinator',permissions:caps.Coordinator},164,tabs),tabs.slice(2));
  assert.deepEqual(tabsFor({role:'Admin',permissions:caps.Admin},164,tabs),tabs.slice(2));
+});
+
+
+test('learner starts with a selectable schedule, lecture library and path catalogue',()=>{
+ const learner={role:'Learner',roles:['Learner'],permissions:[]};
+ const expected={159:'Learner class schedule',160:'Lecture library / Search',161:'Path catalogue / Search'};
+ for(const [id,tab] of Object.entries(expected)){
+  const m=moduleExports.modules.find(m=>m.id===Number(id));
+  assert.equal(exportsObject.defaultTab(learner,m.id,m.tabs),tab);
+ }
+ const lecture=moduleExports.modules.find(m=>m.id===160);
+ assert.equal(exportsObject.defaultTab(learner,160,lecture.tabs,'Learner lecture player'),'Learner lecture player');
 });

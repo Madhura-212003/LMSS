@@ -11,6 +11,9 @@ from lms.models import *
 class Command(BaseCommand):
     help = 'Create local sample records. Password is supplied with LMS_DEMO_PASSWORD or generated.'
 
+    def add_arguments(self, parser):
+        parser.add_argument('--accounts-only', action='store_true', help='Create local login accounts without sample learning data.')
+
     @transaction.atomic
     def handle(self, *args, **options):
         from django.conf import settings
@@ -28,6 +31,13 @@ class Command(BaseCommand):
                 created.append(email)
             Profile.objects.get_or_create(user=u, defaults={'role': role})
             users[name] = u
+        if options.get('accounts_only'):
+            if created:
+                self.stdout.write('Local accounts: '+', '.join(created))
+                self.stdout.write('Initial password for new accounts: '+password)
+            else:
+                self.stdout.write('Existing local accounts and passwords preserved.')
+            return
         if Course.objects.exists():
             self.stdout.write('Existing courses preserved. No duplicate sample data added.')
         else:
